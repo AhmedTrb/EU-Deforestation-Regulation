@@ -1,0 +1,12 @@
+# Approximate AOI — verify against PRODES polygons before use (docs/RESOURCES.md F1)
+name: rondonia_01
+country: BR
+bbox: [-63.5, -10.0, -63.3, -9.8]   # minlon, minlat, maxlon, maxlat (EPSG:4326)
+start: "2020-01-01"
+end: "2026-10-31"
+labels:
+  positives: prodes          # PRODES year >= 2021
+  forest_2020: jrc_gfc2020
+  loss_year: hansen_lossyear
+n_plots: 50
+seed: 42

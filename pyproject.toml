@@ -1,0 +1,72 @@
+[project]
+name = "eudr"
+version = "0.1.0"
+description = "EUDR plot verification engine: forest-2020 status and post-2020 deforestation from open Sentinel-1/2 data."
+readme = "CLAUDE.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    # STAC search + loading
+    "pystac-client>=0.8",
+    "planetary-computer>=1.0",
+    "odc-stac>=0.3.10",
+    # rasters / vectors
+    "xarray>=2024.6",
+    "rioxarray>=0.17",
+    "geopandas>=1.0",
+    "shapely>=2.0",
+    # tabular + classic ML
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    # configs
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Deep learning (utae, embeddings). Heavy; install with `uv sync --extra deep` when needed.
+deep = [
+    "torch>=2.4",
+    "lightning>=2.4",
+    "torchgeo>=0.6",
+    # terratorch: add when the TerraMind/Prithvi experiments start (pins torch tightly)
+]
+# Streamlit demo. Install with `uv sync --extra app`.
+app = [
+    "streamlit>=1.38",
+    "leafmap>=0.38",
+    "folium>=0.17",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.6",
+]
+# Notebooks in research/ for trying methods before they move into src/.
+research = [
+    "jupyterlab>=4.2",
+    "ipykernel>=6.29",
+    "matplotlib>=3.9",
+]
+
+[tool.uv]
+default-groups = ["dev", "research"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/eudr"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-include = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "NPY"]

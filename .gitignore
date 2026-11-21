@@ -1,0 +1,13 @@
+data/
+*.zarr/
+*.nc
+*.tif
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+mlruns/
+.env
+.claude/settings.local.json
