@@ -9,5 +9,15 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 mlruns/
+mlartifacts/
+mlflow.db
+*.stackdump
 .env
 .claude/settings.local.json
+# Personal notes stay local; these four are shared.
+docs/*
+!docs/DATA_PIPELINE.md
+!docs/DECISIONS.md
+!docs/PROJECT_BRIEF.md
+!docs/RESOURCES.md
+research/notebooks/learning-pytorch.ipynb

@@ -10,17 +10,25 @@ after 31 Dec 2020, with plot geolocation in every due diligence statement. Fines
 - smallholder plots are small (0.5–4 ha = 50–400 Sentinel pixels) -> edge effects, GPS error.
 
 ## What we build
-Plot GeoJSON in -> per plot: forest-on-2020 status, change probability, change date,
-verdict (`clear` / `review` / `flagged`), evidence chips. Batch + API + Streamlit demo.
+Input: an AOI or plot polygons (GeoJSON / shapefile). Output: where forest present on
+31 Dec 2020 was cleared afterwards, when, how many hectares, and a calibrated confidence.
+Plan and schedule: `docs/ROADMAP.md` (4 weeks, 2026-12-09 → 2027-01-05).
 
-## Methods (compared in one table)
+The output shape is decided by the **week-1 research gate** (ROADMAP §2), depending on the labels available:
+- **A** — pixel-mask labels usable (e.g. BraDD-S1TS): segmentation change map; hectares lost and
+  per-plot verdicts (`clear` / `review` / `flagged`) derived from the map.
+- **B** — no usable masks: per-plot time-series classifier with verdicts; area from plot counts.
+
+Delivery order: scheduled GitHub Actions run on fixed AOIs + Streamlit dashboard → FastAPI
+endpoint (Docker) → deployment on AWS (Terraform).
+
+## Methods (compared in one table, against the baseline)
 1. `threshold` — NDVI drop + VH (dB) drop rules. Baseline.
-2. `cusum` — cumulative-sum change-point test on Sentinel-1 VH series (Ygorra/Pfefer).
-3. `rf_embed` — random forest on per-plot features (monthly S1/S2 stats) or pretrained
-   time-series embeddings (Presto).
-4. `utae` — temporal-attention segmentation on monthly S1+S2 (later, Kaggle GPU).
-5. Ensemble + calibration -> confidence; router thresholds chosen by cost.
-Later: cause classifier (clearing vs tree crop vs regrowth), following Slagter et al. 2023.
+2. `rf` — random forest / LightGBM on monthly S1/S2 features.
+3. One deep model chosen by the gate: U-TAE or a TerraMind/Prithvi fine-tune (A), or Presto
+   embeddings / small temporal network (B). Trained on Kaggle 2×T4 with DDP, exported to ONNX.
+Plus calibration + verdict router in `scoring/`.
+Later (backlog): `cusum` on S1, ensemble, cause classifier (Slagter et al. 2023).
 
 ## Data
 Imagery: Sentinel-2 L2A and Sentinel-1 GRD via Planetary Computer STAC (no account).

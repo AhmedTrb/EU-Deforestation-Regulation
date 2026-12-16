@@ -1,0 +1,35 @@
+# What to build: where, when, and how strict the filters are.
+# Read by eudr.io.dataset_config. Dates are ISO strings; every END date is exclusive.
+name: amazon_v1
+
+# Boxes are west, south, east, north in degrees (EPSG:4326). Keep each box inside ONE UTM zone
+# (zone edges in the Amazon: -66, -60, -54, -48). A whole region belongs to one split, so the
+# model is always tested on a place it has never seen.
+regions:
+  - name: novo_progresso_pa
+    bbox: [-56.0, -7.8, -54.8, -6.6]
+    split: train
+  - name: apui_am
+    bbox: [-60.0, -7.8, -58.8, -6.6]
+    split: train
+  - name: porto_velho_ro
+    bbox: [-64.6, -9.8, -63.4, -8.6]
+    split: val
+  - name: xingu_pa
+    bbox: [-52.6, -7.2, -51.4, -6.0]
+    split: test
+
+tiles_per_region: 300   # random tiles of 2.56 km; each region holds about 2700
+seed: 42
+
+optical:                # Sentinel-2: one composite per year
+  years: [2020, 2021, 2022, 2023, 2024, 2025]
+  season: ["06-01", "10-01"]   # dry season, month-day
+  max_scene_cloud: 70   # drop whole images cloudier than this (percent)
+  min_clear: 0.7        # drop pixels below this Cloud Score+ value (0 cloudy, 1 clear)
+
+sar:                    # Sentinel-1: regular time series
+  start: "2020-01-01"
+  end: "2026-01-01"
+  step_months: 1
+  orbit: DESCENDING     # the only direction found at the centre of these four regions

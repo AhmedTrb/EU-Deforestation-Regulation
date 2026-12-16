@@ -1,0 +1,37 @@
+# Cumulative PRODES masks + yearly Sentinel-2 + monthly Sentinel-1, on one shared grid.
+# Read by eudr.io.dataset_config. Every END date is exclusive. (v1 stays for dataset-building.ipynb.)
+name: amazon_v2
+
+# split "blocks": the region is cut into blocks, which go to train or val.
+# split "test":   the whole region is test, so the test score is for a place never seen.
+regions:
+  - {name: novo_progresso_pa, bbox: [-56.0, -7.8, -54.8, -6.6], split: blocks}
+  - {name: apui_am, bbox: [-60.0, -7.8, -58.8, -6.6], split: blocks}
+  - {name: porto_velho_ro, bbox: [-64.6, -9.8, -63.4, -8.6], split: blocks}
+  - {name: xingu_pa, bbox: [-52.6, -7.2, -51.4, -6.0], split: test}
+
+seed: 42
+
+partition:
+  block_tiles: 8          # a block is 8 x 8 tiles = 20.48 km
+  val_share: 0.2          # share of the blocks that go to val
+  buffer_m: 5120          # train tiles closer than this to a val tile are dropped
+  tiles: {train: 200, val: 50, test: 200}   # per region
+  # Train only: half of the tiles must contain recent clearing, which is rare. Val and test stay
+  # purely random, so their scores describe the real landscape.
+  enriched_share: 0.5
+  enriched_min: 0.02      # "contains recent clearing" = at least 2% of the tile since PRODES 2021
+
+optical:
+  years: [2020, 2021, 2022, 2023, 2024, 2025]
+  season: ["06-01", "10-01"]
+  max_scene_cloud: 70
+  min_clear: 0.7
+
+# 72 months. The sample of year Y is Oct Y-1 .. Sep Y: it ends with the optical season, and after the
+# PRODES image of year Y, which is sometimes taken as late as August or September.
+sar:
+  start: "2019-10-01"
+  end: "2025-10-01"
+  step_months: 1
+  orbit: DESCENDING

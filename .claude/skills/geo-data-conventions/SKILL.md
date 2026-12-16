@@ -18,6 +18,8 @@ Apply these every time you touch raster/vector data.
 - S2 L2A SCL: valid = not in {0, 3, 8, 9, 10}. Apply before any index or composite.
 - S1: values <= 0 are nodata before dB conversion. dB = 10*log10(linear).
 - Use NaN for missing values in float arrays; never 0.
+- Check how each reference layer encodes "no event": GEE Hansen `lossyear` is MASKED where there was
+  no loss (not 0) -> always `lossyear.unmask(0)` before comparisons, or masks silently drop stable forest.
 - Monthly composites: S2 median of valid pixels; S1 mean in linear units, then dB.
   Record the count of valid observations per month as a separate variable.
 
